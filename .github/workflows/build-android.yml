@@ -11,20 +11,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: List root files
+        run: ls -la
+
       - name: Unzip project code
         run: unzip -q -o TonyStudio-Omega-Android.zip
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'gradle'
+      - name: List extracted files
+        run: ls -la
 
       - name: Find and execute gradlew
         run: |
+          find . -name "gradlew" -exec chmod +x {} \;
           GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
-          chmod +x "$GRADLEW_PATH"
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "gradlew not found!"
+            exit 1
+          fi
           "$GRADLEW_PATH" assembleDebug --stacktrace
 
       - name: Upload APK
